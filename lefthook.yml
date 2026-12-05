@@ -1,0 +1,14 @@
+# Install: lefthook install
+pre-commit:
+  jobs:
+    - name: format
+      glob:
+        - "*.cs"
+        - "*.csproj"
+        - ".editorconfig"
+      run: dotnet format --verify-no-changes
+
+pre-push:
+  jobs:
+    - name: test
+      run: dotnet test
