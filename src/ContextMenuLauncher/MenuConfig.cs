@@ -1,14 +1,17 @@
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 /// <summary>Settings for the cascading menu and its entries. Persisted as JSON.</summary>
 public sealed class MenuConfig
 {
-    public const string DefaultKeyName = "ClaudeCode";
+    public const string DefaultKeyName = "ContextMenuLauncher";
+
+    /// <summary>Key name used by v0.1.0, which only launched Claude Code.</summary>
+    public const string LegacyKeyName = "ClaudeCode";
 
     /// <summary>Name of the registry key that holds the cascading menu under each shell location.</summary>
     public string RegistryKeyName { get; set; } = DefaultKeyName;
 
-    public string MenuTitle { get; set; } = "Claude Code";
+    public string MenuTitle { get; set; } = "ここで実行";
 
     public string Icon { get; set; } = "";
 
@@ -25,15 +28,14 @@ public sealed class MenuConfig
 
     public static MenuConfig CreateDefault()
     {
-        const string wt = @"%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe";
-        const string shell = "-d \"{dir}\" powershell.exe -NoLogo -NoExit -Command";
+        var shell = Preset.All[1];
         return new MenuConfig
         {
             Entries =
             [
-                new() { Label = "claude", Executable = wt, Arguments = $"{shell} claude" },
-                new() { Label = "claude --continue", Executable = wt, Arguments = $"{shell} claude --continue" },
-                new() { Label = "claude --resume", Executable = wt, Arguments = $"{shell} claude --resume" },
+                new() { Label = "Claude Code", Executable = shell.Executable, Arguments = shell.BuildArguments("claude") },
+                new() { Label = "Claude Code（続きから）", Executable = shell.Executable, Arguments = shell.BuildArguments("claude --continue") },
+                new() { Label = "PowerShell", Executable = shell.Executable, Arguments = shell.BuildArguments("") },
             ],
         };
     }

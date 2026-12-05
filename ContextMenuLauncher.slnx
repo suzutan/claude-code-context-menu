@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ContextMenuLauncher/ContextMenuLauncher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ContextMenuLauncher.Tests/ContextMenuLauncher.Tests.csproj" />
+  </Folder>
+</Solution>

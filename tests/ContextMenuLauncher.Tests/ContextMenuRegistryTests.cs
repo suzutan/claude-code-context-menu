@@ -1,11 +1,11 @@
 using Microsoft.Win32;
 
-namespace ClaudeContextMenu.Tests;
+namespace ContextMenuLauncher.Tests;
 
 /// <summary>Writes to a throwaway key under HKCU\Software instead of Software\Classes.</summary>
 public sealed class ContextMenuRegistryTests : IDisposable
 {
-    private readonly string classesPath = $@"Software\ClaudeContextMenuTests\{Guid.NewGuid():N}";
+    private readonly string classesPath = $@"Software\ContextMenuLauncherTests\{Guid.NewGuid():N}";
     private readonly ContextMenuRegistry registry;
 
     public ContextMenuRegistryTests() => registry = new ContextMenuRegistry(Registry.CurrentUser, classesPath);

@@ -1,4 +1,4 @@
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 public static class CommandLine
 {

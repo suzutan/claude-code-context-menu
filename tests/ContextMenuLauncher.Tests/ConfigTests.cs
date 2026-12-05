@@ -1,8 +1,8 @@
-namespace ClaudeContextMenu.Tests;
+namespace ContextMenuLauncher.Tests;
 
 public sealed class ConfigTests : IDisposable
 {
-    private readonly string directory = Path.Combine(Path.GetTempPath(), $"ClaudeContextMenuTests-{Guid.NewGuid():N}");
+    private readonly string directory = Path.Combine(Path.GetTempPath(), $"ContextMenuLauncherTests-{Guid.NewGuid():N}");
 
     public void Dispose()
     {

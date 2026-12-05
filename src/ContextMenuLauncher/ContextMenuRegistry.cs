@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 /// <summary>Writes the cascading menu as classic shell verbs under HKCU\Software\Classes.</summary>
 public sealed class ContextMenuRegistry(RegistryKey root, string classesPath)
