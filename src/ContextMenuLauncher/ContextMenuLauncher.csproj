@@ -8,14 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <AssemblyTitle>Claude Code Context Menu</AssemblyTitle>
-    <Product>claude-code-context-menu</Product>
+    <AssemblyTitle>Context Menu Launcher</AssemblyTitle>
+    <Product>context-menu-launcher</Product>
     <Copyright>Copyright (c) 2026 suzutan</Copyright>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="ClaudeContextMenu.Tests" />
+    <InternalsVisibleTo Include="ContextMenuLauncher.Tests" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 internal sealed class MainForm : Form
 {
@@ -10,10 +10,14 @@ internal sealed class MainForm : Form
 
     private readonly ConfigStore store;
     private readonly ContextMenuRegistry registry;
-    private readonly MenuConfig config;
+    private MenuConfig config;
+
+    /// <summary>Key currently registered by this app, removed when the key name changes.</summary>
+    private string appliedKeyName;
     private bool loading;
     private bool dirty;
 
+    private readonly TextBox keyNameBox = NewTextBox();
     private readonly TextBox titleBox = NewTextBox();
     private readonly TextBox menuIconBox = NewTextBox();
     private readonly CheckBox backgroundCheck = NewCheckBox("フォルダの背景");
@@ -44,8 +48,9 @@ internal sealed class MainForm : Form
         this.store = store;
         this.registry = registry;
         this.config = config;
+        appliedKeyName = config.RegistryKeyName;
 
-        Text = "Claude Code Context Menu";
+        Text = "Context Menu Launcher";
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(900, 600);
         MinimumSize = new Size(760, 520);
@@ -83,6 +88,7 @@ internal sealed class MainForm : Form
         var locations = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = false, Margin = Padding.Empty };
         locations.Controls.AddRange([backgroundCheck, directoryCheck, driveCheck]);
         AddRow(table, "表示する場所", locations);
+        AddRow(table, "レジストリキー名", keyNameBox, NewButton("このキーから取り込む", ImportFromRegistry));
 
         return Group("親メニュー", table, autoSize: true);
     }
@@ -125,7 +131,8 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill,
             ForeColor = SystemColors.GrayText,
             Text = "{dir}は右クリックしたフォルダのパスに置き換わります。\n"
-                + "%LOCALAPPDATA%などの環境変数や、Explorerの%Vもそのまま使えます。",
+                + "%LOCALAPPDATA%などの環境変数や、Explorerの%Vもそのまま使えます。\n"
+                + "プリセットを適用すると、実行するコマンドを残したまま起動方法だけを切り替えます。",
         };
         AddRow(editor, "", help);
         AddRow(editor, "", NewButton("フォルダを選んでテスト実行...", TestRun));
@@ -157,6 +164,7 @@ internal sealed class MainForm : Form
 
     private void WireEvents()
     {
+        keyNameBox.TextChanged += (_, _) => Edit(() => config.RegistryKeyName = keyNameBox.Text.Trim());
         titleBox.TextChanged += (_, _) => Edit(() => config.MenuTitle = titleBox.Text);
         menuIconBox.TextChanged += (_, _) => Edit(() => config.Icon = menuIconBox.Text);
         backgroundCheck.CheckedChanged += (_, _) => Edit(() => config.ShowOnBackground = backgroundCheck.Checked);
@@ -213,6 +221,7 @@ internal sealed class MainForm : Form
     {
         WithLoading(() =>
         {
+            keyNameBox.Text = config.RegistryKeyName;
             titleBox.Text = config.MenuTitle;
             menuIconBox.Text = config.Icon;
             backgroundCheck.Checked = config.ShowOnBackground;
@@ -261,7 +270,7 @@ internal sealed class MainForm : Form
     private void AddEntry()
     {
         var preset = Preset.All[0];
-        config.Entries.Add(new MenuEntry { Label = "claude", Executable = preset.Executable, Arguments = preset.Arguments });
+        config.Entries.Add(new MenuEntry { Label = "新しい項目", Executable = preset.Executable, Arguments = preset.BuildArguments("") });
         dirty = true;
         LoadConfigIntoControls(config.Entries.Count - 1);
         labelBox.Focus();
@@ -307,13 +316,44 @@ internal sealed class MainForm : Form
 
     private void ApplyPreset()
     {
-        if (presetBox.SelectedItem is not Preset preset || SelectedEntry is null)
+        if (presetBox.SelectedItem is not Preset preset || SelectedEntry is not { } entry)
         {
             return;
         }
+        var updated = entry.Clone();
+        preset.ApplyTo(updated);
         // Setting the text boxes routes the change through EditEntry.
-        exeBox.Text = preset.Executable;
-        argsBox.Text = preset.Arguments;
+        exeBox.Text = updated.Executable;
+        argsBox.Text = updated.Arguments;
+    }
+
+    private void ImportFromRegistry()
+    {
+        var keyName = keyNameBox.Text.Trim();
+        if (keyName.Length == 0 || keyName.Contains('\\'))
+        {
+            ShowError("レジストリキー名が不正です。");
+            return;
+        }
+        if (registry.Import(keyName) is not { } imported)
+        {
+            ShowError($"「{keyName}」のメニューは登録されていません。");
+            return;
+        }
+        var answer = MessageBox.Show(
+            this,
+            $"「{keyName}」に登録済みのメニュー（{imported.Entries.Count}項目）で、編集中の内容を置き換えます。",
+            Text,
+            MessageBoxButtons.OKCancel,
+            MessageBoxIcon.Question);
+        if (answer != DialogResult.OK)
+        {
+            return;
+        }
+        config = imported;
+        dirty = true;
+        LoadConfigIntoControls();
+        SetStatus($"「{keyName}」から取り込みました。保存すると設定ファイルに書き込みます。");
     }
 
     private void TestRun()
@@ -356,10 +396,29 @@ internal sealed class MainForm : Form
             ShowError(string.Join("\n", errors));
             return;
         }
+        var keyChanged = !string.Equals(appliedKeyName, config.RegistryKeyName, StringComparison.OrdinalIgnoreCase);
+        if (keyChanged && registry.Import(config.RegistryKeyName) is not null)
+        {
+            var answer = MessageBox.Show(
+                this,
+                $"レジストリキー「{config.RegistryKeyName}」は既に登録されています。上書きしますか？",
+                Text,
+                MessageBoxButtons.OKCancel,
+                MessageBoxIcon.Warning);
+            if (answer != DialogResult.OK)
+            {
+                return;
+            }
+        }
         try
         {
             store.Save(config);
+            if (keyChanged)
+            {
+                registry.Remove(appliedKeyName);
+            }
             registry.Apply(config);
+            appliedKeyName = config.RegistryKeyName;
             dirty = false;
             var count = config.Entries.Count(e => e.Enabled);
             SetStatus(count == 0
@@ -384,6 +443,7 @@ internal sealed class MainForm : Form
         {
             return;
         }
+        registry.Remove(appliedKeyName);
         registry.Remove(config.RegistryKeyName);
         SetStatus("Explorerから削除しました。");
     }

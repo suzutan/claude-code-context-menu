@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 public sealed class ConfigStore(string path)
 {
@@ -14,7 +14,7 @@ public sealed class ConfigStore(string path)
 
     public static string DefaultPath { get; } = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "claude-code-context-menu",
+        "context-menu-launcher",
         "config.json");
 
     public string Path { get; } = path;

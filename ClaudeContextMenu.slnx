@@ -1,8 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/ClaudeContextMenu/ClaudeContextMenu.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/ClaudeContextMenu.Tests/ClaudeContextMenu.Tests.csproj" />
-  </Folder>
-</Solution>

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace ClaudeContextMenu;
+namespace ContextMenuLauncher;
 
 internal static partial class Program
 {
@@ -30,9 +30,12 @@ internal static partial class Program
         {
             return (store.Load(), $"設定を読み込みました: {store.Path}");
         }
-        if (registry.Import(MenuConfig.DefaultKeyName) is { } imported)
+        foreach (var keyName in new[] { MenuConfig.DefaultKeyName, MenuConfig.LegacyKeyName })
         {
-            return (imported, "登録済みのメニューを取り込みました。保存すると設定ファイルを作成します。");
+            if (registry.Import(keyName) is { } imported)
+            {
+                return (imported, $"登録済みのメニュー（{keyName}）を取り込みました。保存すると設定ファイルを作成します。");
+            }
         }
         return (MenuConfig.CreateDefault(), "初期設定を表示しています。保存して反映するとExplorerに追加されます。");
     }
@@ -62,7 +65,7 @@ internal static partial class Program
                 Console.WriteLine("Explorerから削除しました。");
                 return 0;
             default:
-                Console.Error.WriteLine("使い方: ClaudeContextMenu.exe [--apply | --remove]");
+                Console.Error.WriteLine("使い方: ContextMenuLauncher.exe [--apply | --remove]");
                 return 2;
         }
     }

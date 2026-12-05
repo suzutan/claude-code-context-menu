@@ -1,4 +1,4 @@
-namespace ClaudeContextMenu.Tests;
+namespace ContextMenuLauncher.Tests;
 
 public class CommandLineTests
 {
@@ -65,7 +65,7 @@ public class CommandLineTests
     [InlineData(true)]
     public void Resolve_PassesDirectoryToRealProcess(bool driveRoot)
     {
-        var temp = Path.Combine(Path.GetTempPath(), $"ClaudeContextMenu Tests {Guid.NewGuid():N}");
+        var temp = Path.Combine(Path.GetTempPath(), $"ContextMenuLauncher Tests {Guid.NewGuid():N}");
         Directory.CreateDirectory(temp);
         try
         {
